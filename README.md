@@ -2,7 +2,7 @@
 
 Short, sharp ideas from **history, geography and science**, tuned toward military history, empires and exploration, spies and intelligence, and space and engineering. It is free and needs no account. It runs in any browser, and you can add it to your phone's home screen.
 
-**Open the app:** https://LIVE-LINK-PENDING/
+**Open the app:** https://mrhands-dev.github.io/dispatch-learning/
 
 ## What it does
 
