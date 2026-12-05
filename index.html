@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dispatch</title>
+<meta name="description" content="Bite-sized history, geography and science, tuned to your interests and tested with active recall.">
+<meta name="theme-color" content="#4a5a26">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Dispatch">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&family=Saira+Stencil+One&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <a class="brand" href="#today" aria-label="Dispatch, go to Today">Dispatch</a>
+    <div class="top-stats">
+      <span class="pill" id="streakPill" title="Day streak"><span class="pill-ic" data-ic="flame"></span><b id="streakN">0</b><span class="sr">day streak</span></span>
+      <span class="pill" title="Ideas read today against your daily goal">
+        <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-bg" cx="18" cy="18" r="15"/><circle class="ring-fg" id="ringFg" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="0 100"/></svg>
+        <b id="goalN">0/10</b><span class="sr">ideas today</span>
+      </span>
+    </div>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <nav class="tabs" aria-label="Main">
+    <a href="#today" data-route="today"><span class="tab-ic" data-ic="today"></span>Today</a>
+    <a href="#explore" data-route="explore"><span class="tab-ic" data-ic="explore"></span>Explore</a>
+    <a href="#recall" data-route="recall"><span class="tab-ic" data-ic="recall"></span>Recall<i class="dot" id="recallDot" hidden></i></a>
+    <a href="#stash" data-route="stash"><span class="tab-ic" data-ic="stash"></span>Stash</a>
+    <a href="#profile" data-route="profile"><span class="tab-ic" data-ic="profile"></span>Profile</a>
+  </nav>
+</div>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-scrim" data-act="close-sheet"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+    <div class="sheet-bar">
+      <button class="iconbtn" id="sheetBack" data-act="back-sheet" aria-label="Back"><span data-ic="back"></span></button>
+      <h2 id="sheetTitle">Go deeper</h2>
+      <button class="iconbtn" data-act="close-sheet" aria-label="Close"><span data-ic="x"></span></button>
+    </div>
+    <div class="sheet-body"></div>
+  </div>
+</div>
+
+<div id="onboard" class="onboard" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="padding:24px">Dispatch needs JavaScript to run.</p></noscript>
+
+<script src="data/history.js" defer></script>
+<script src="data/geography.js" defer></script>
+<script src="data/science.js" defer></script>
+<script src="data/discover.js" defer></script>
+<script src="js/store.js" defer></script>
+<script src="js/wiki.js" defer></script>
+<script src="js/personalise.js" defer></script>
+<script src="js/quiz.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
