@@ -2,3 +2,6 @@
 *.swp
 .vscode/
 .idea/
+tools/.venv/
+tools/samples/
+__pycache__/

@@ -1,9 +1,9 @@
 /* Dispatch service worker: app files network-first and revalidated (so updates arrive), fonts and Wikipedia images cache-first. */
-const SHELL = 'dispatch-shell-v2';
+const SHELL = 'dispatch-shell-v3';
 const RUNTIME = 'dispatch-runtime-v1';
 const FILES = [
   './', 'index.html', 'css/styles.css',
-  'js/store.js', 'js/wiki.js', 'js/personalise.js', 'js/quiz.js', 'js/app.js',
+  'js/store.js', 'js/narration.js', 'js/audio.js', 'js/wiki.js', 'js/personalise.js', 'js/quiz.js', 'js/app.js',
   'data/history.js', 'data/geography.js', 'data/science.js', 'data/discover.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
@@ -24,6 +24,10 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // Narration audio goes straight to the network: media needs real range requests (Safari),
+  // and two hours of audio shouldn't fill the offline cache.
+  if (url.origin === self.location.origin && /\/audio\//.test(url.pathname)) return;
 
   if (url.origin === self.location.origin) {
     e.respondWith(

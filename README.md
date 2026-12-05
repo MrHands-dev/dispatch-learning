@@ -12,6 +12,7 @@ Short, sharp ideas from **history, geography and science**, tuned toward militar
   2. live Wikipedia summaries and related ideas;
   3. a rabbit hole that follows one article to the next.
 - **Explore.** Browse the library by subject, theme, era or region, or flip through the Discover deck of real Wikipedia articles weighted toward your themes.
+- **Listen.** Every idea can be heard like an audiobook. A natural neural voice reads it while each word lights up as it is spoken. Tap any word to jump there. Choose the speed, skip a paragraph, and let it carry on into the next idea. A mini player keeps going while you browse, and lock-screen and headphone controls work. Listening past halfway counts as reading. Wikipedia summaries, rabbit-hole articles and "On this day" can be read aloud too, using your device's own voice.
 - **Recall.** A daily quiz on what you read today, items due for review, and a random idea from your archive. It mixes multiple choice, true/false, typed answers, flashcards and timelines. Spaced repetition brings each question back after 1, 3, 7, 14, 30 and 60 days.
 - **Stash.** Save ideas and Wikipedia articles into your own named collections.
 - **Profile.** Streak, XP and levels, mastery per subject, a 12-week activity map, feed tuning, light and dark mode, and backup.
@@ -47,6 +48,31 @@ Cards live in `data/history.js`, `data/geography.js` and `data/science.js`. Copy
 
 Discover articles are listed in `data/discover.js`, grouped by subject and theme.
 
+## Recording audio for new ideas
+
+Narration is pre-recorded with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open-source voice model, and served from `audio/`. Each idea has an MP3 and a JSON file of word timings that drive the highlighting. The words that are spoken come from `js/narration.js`, so the recording and the highlighted text always match. Ideas without a recording fall back to the device's voice.
+
+One-time setup on a Mac (Python 3.10 to 3.12):
+
+```bash
+brew install espeak-ng
+python3.11 -m venv tools/.venv
+tools/.venv/bin/pip install -r tools/requirements.txt
+```
+
+Then record every new or changed idea (unchanged ones are skipped). This takes about 15 seconds per idea:
+
+```bash
+tools/.venv/bin/python tools/make_audio.py
+```
+
+- `--only h-my-idea` records one idea.
+- `--sample` renders a short clip in several voices to `tools/samples/`.
+- `--voice bm_george` switches the narrator and re-records everything. The current voice is `af_heart`.
+- If a name is mispronounced, add it to `tools/pronounce.json` as `{"Cannae": "kˈæni"}` (misaki phonemes).
+
+Commit the new files in `audio/` along with the idea.
+
 ## Running it locally
 
 There is no build step. Serve the folder and open it in a browser:
@@ -55,8 +81,8 @@ There is no build step. Serve the folder and open it in a browser:
 python3 -m http.server 8765
 ```
 
-Then go to http://localhost:8765.
+Then go to http://localhost:8765. Python's simple server doesn't support range requests, so scrubbing the narration only works properly on GitHub Pages or another full web server.
 
 ## Credits
 
-Ideas are hand-written. "On this day", Discover and rabbit-hole content comes live from [Wikipedia](https://www.wikipedia.org/) under [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/). Fonts: Saira and Inter from Google Fonts.
+Ideas are hand-written. "On this day", Discover and rabbit-hole content comes live from [Wikipedia](https://www.wikipedia.org/) under [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/). Narration voice: [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad, Apache 2.0. Fonts: Saira and Inter from Google Fonts.

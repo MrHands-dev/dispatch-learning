@@ -35,7 +35,8 @@
     prefs: {
       subjects: { history: true, geography: true, science: true },
       themes: { military: 85, empires: 55, spies: 55, space: 55, surprise: 30 },
-      goal: 10, appearance: 'auto'
+      goal: 10, appearance: 'auto',
+      audio: { rate: 1, next: true }
     },
     affinity: {}, seen: {}, skips: {}, srs: {}, custom: {},
     stashes: [{ id: 'saved', name: 'Saved', items: [] }],

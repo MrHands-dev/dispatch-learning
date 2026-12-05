@@ -33,6 +33,8 @@
 
   <main id="view" tabindex="-1"></main>
 
+  <div id="mini" class="mini" role="region" aria-label="Now playing" hidden></div>
+
   <nav class="tabs" aria-label="Main">
     <a href="#today" data-route="today"><span class="tab-ic" data-ic="today"></span>Today</a>
     <a href="#explore" data-route="explore"><span class="tab-ic" data-ic="explore"></span>Explore</a>
@@ -51,6 +53,7 @@
       <button class="iconbtn" data-act="close-sheet" aria-label="Close"><span data-ic="x"></span></button>
     </div>
     <div class="sheet-body"></div>
+    <div id="player" class="player" role="region" aria-label="Narration player" hidden></div>
   </div>
 </div>
 
@@ -64,6 +67,8 @@
 <script src="data/science.js" defer></script>
 <script src="data/discover.js" defer></script>
 <script src="js/store.js" defer></script>
+<script src="js/narration.js" defer></script>
+<script src="js/audio.js" defer></script>
 <script src="js/wiki.js" defer></script>
 <script src="js/personalise.js" defer></script>
 <script src="js/quiz.js" defer></script>

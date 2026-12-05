@@ -34,9 +34,16 @@
     dl: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>',
     ul: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/>',
     copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
-    shuffle: '<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>'
+    shuffle: '<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+    headphones: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+    play: '<path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8z"/>',
+    pause: '<rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/>',
+    back10: '<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/><text x="12.6" y="15.6" text-anchor="middle" font-size="7.6" font-weight="700" font-family="Inter,system-ui,sans-serif" fill="currentColor" stroke="none">10</text>',
+    ff: '<path d="M3 6.2v11.6a.8.8 0 0 0 1.25.66L12 13v4.8a.8.8 0 0 0 1.25.66l8.4-5.8a.8.8 0 0 0 0-1.32l-8.4-5.8A.8.8 0 0 0 12 6.2V11L4.25 5.54A.8.8 0 0 0 3 6.2z"/>',
+    skip: '<path d="M5 5.2v13.6a.9.9 0 0 0 1.4.75l9.6-6.8a.9.9 0 0 0 0-1.5L6.4 4.45A.9.9 0 0 0 5 5.2z"/><rect x="17" y="4.5" width="2.6" height="15" rx="1"/>'
   };
   const ic = (n, cls) => '<svg class="ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (P[n] || '') + '</svg>';
+  App.ic = ic;
 
   /* ---------- helpers ---------- */
   const yearLabel = y => (typeof y !== 'number' ? '' : y < 0 ? -y + ' BC' : y < 1000 ? 'AD ' + y : String(y));
@@ -101,7 +108,26 @@
     const e = st().seen[id] || {}, stashed = S.stashesOf(id).length > 0, isCard = !!App.card(id);
     return (isCard ? '<button class="iconbtn" data-act="like" aria-label="Like" aria-pressed="' + !!e.liked + '">' + ic('heart') + '</button>' : '') +
       '<button class="iconbtn" data-act="stash" aria-label="Save to a stash" aria-pressed="' + stashed + '">' + ic('stash') + '</button>' +
-      (isCard ? '<button class="iconbtn" data-act="down" aria-label="Show me less like this" aria-pressed="' + !!e.down + '">' + ic('down') + '</button>' : '');
+      (isCard ? '<button class="iconbtn" data-act="down" aria-label="Show me less like this" aria-pressed="' + !!e.down + '">' + ic('down') + '</button>' : '') +
+      (isCard ? '<button class="iconbtn" data-act="listen" aria-label="Listen to this idea" aria-pressed="false">' + ic('headphones') + '</button>' : '');
+  }
+  /* The narrated part of an idea: every word in a span so it can light up as it is spoken. */
+  const wordsHTML = (t, si) => App.narration.words(t).map((w, wi) => '<span class="w" data-w="' + si + ':' + wi + '">' + esc(w) + '</span>').join(' ');
+  function listenPill(c) {
+    const i = App.audio.info(c.id);
+    return '<button class="btn small listen-pill" data-act="listen" data-id="' + esc(c.id) + '">' + ic('headphones') + '<span class="lp-l">Listen</span><span class="lp-d">' + (i ? App.audio.fmt(i.d) : '') + '</span></button>';
+  }
+  function narratedHTML(c) {
+    const segs = App.narration.segments(c); let h = '';
+    for (let i = 0; i < segs.length; i++) {
+      const k = segs[i][0], t = segs[i][1];
+      if (k === 'title') h += '<h2>' + wordsHTML(t, i) + '</h2>' + listenPill(c);
+      else if (k === 'hook') h += '<p class="hook">' + wordsHTML(t, i) + '</p>';
+      else if (k === 'label' && segs[i + 1] && segs[i + 1][0] === 'fact') { h += '<p class="fact"><b>' + wordsHTML(t, i) + '</b>' + wordsHTML(segs[i + 1][1], i + 1) + '</p>'; i++; }
+      else if (k === 'label') h += '<h3><span class="lvl-n">Level 1</span><span>' + wordsHTML(t, i) + '</span></h3>';
+      else h += '<p>' + wordsHTML(t, i) + '</p>';
+    }
+    return h;
   }
 
   function rowHTML(c) {
@@ -166,7 +192,7 @@
     return '<div class="slide" data-otd><article class="idea otd s-otd"><div class="idea-pic">' + topo('otd' + D.today()) +
       '<div class="otd-date"><small>On this day</small><b>' + esc(label) + '</b></div></div>' +
       '<div class="idea-body"><div class="otd-list"><p class="muted">Fetching today in history from Wikipedia…</p></div></div>' +
-      '<div class="idea-actions"><span class="muted small">Live from Wikipedia. Swipe up for your ideas.</span><button class="btn small deeper" data-act="otd-more" hidden>More events</button></div></article></div>';
+      '<div class="idea-actions"><span class="muted small">Live from Wikipedia. Swipe up for your ideas.</span><button class="iconbtn otd-listen" data-au="speak" data-root=".idea" data-blocks=".otd-list li" data-title="On this day" aria-label="Listen to today in history" aria-pressed="false">' + ic('headphones') + '</button><button class="btn small" data-act="otd-more" hidden>More events</button></div></article></div>';
   }
   function endHTML() {
     return '<div class="slide end"><article class="idea endcard s-olive"><div class="idea-pic">' + topo('end' + D.today()) + '</div>' +
@@ -268,6 +294,7 @@
   function closeSheet() {
     stack = []; sheetEl.hidden = true; sheetBody.innerHTML = '';
     document.body.classList.remove('sheet-open');
+    App.audio.sync();
     if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
   }
   function backSheet() { stack.pop(); if (stack.length) renderSheet(); else closeSheet(); }
@@ -279,6 +306,7 @@
     sheetBody.innerHTML = R.html(v);
     sheetBody.scrollTop = 0;
     if (R.after) R.after(v, sheetBody);
+    App.audio.sync();
     $('.sheet-panel', sheetEl).focus({ preventScroll: true });
   }
   function trailHTML() {
@@ -292,6 +320,7 @@
     return '<div class="wsum' + (s.thumb ? '' : ' noimg') + '">' + (s.thumb ? '<img src="' + esc(s.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') +
       '<div><b>' + esc(s.title) + '</b>' + (s.desc ? '<small>' + esc(s.desc) + '</small>' : '') + '<p>' + esc(trim(s.extract, 520)) + '</p>' +
       '<div class="row-btns"><button class="btn small primary" data-act="rabbit" data-title="' + esc(s.title) + '">' + ic('hole') + 'Dig deeper</button>' +
+      '<button class="iconbtn" data-au="speak" data-root=".wsum" data-blocks="b, p" aria-label="Listen to this summary" aria-pressed="false">' + ic('headphones') + '</button>' +
       '<a class="btn small ghost" href="' + esc(s.url) + '" target="_blank" rel="noopener">Full article' + ic('ext') + '</a></div></div></div>';
   }
 
@@ -304,9 +333,7 @@
         const first = (c.wiki || [])[0] || c.title;
         return trailHTML() + '<article class="deep s-' + esc(c.subject) + '" data-id="' + esc(c.id) + '">' +
           '<div class="deep-pic" data-wiki="' + esc((c.wiki || [])[0] || '') + '">' + topo(c.id) + '<div class="tags">' + tagsHTML(c) + '</div></div>' +
-          '<h2>' + esc(c.title) + '</h2><p class="hook">' + esc(c.hook) + '</p><p>' + esc(c.body) + '</p>' +
-          (c.fact ? '<p class="fact"><b>Key fact</b>' + esc(c.fact) + '</p>' : '') +
-          '<h3><span class="lvl-n">Level 1</span>The full story</h3>' + (c.deeper || []).map(p => '<p>' + esc(p) + '</p>').join('') +
+          narratedHTML(c) +
           '<h3><span class="lvl-n">Level 2</span>From Wikipedia</h3><div class="wsums">' +
           (c.wiki || []).map(t => '<div data-sum="' + esc(t) + '"><p class="muted">Loading “' + esc(t) + '”…</p></div>').join('') + '</div>' +
           '<h3>Related ideas</h3><div class="rows">' + App.personalise.related(c, 4).map(rowHTML).join('') + '</div>' +
@@ -317,6 +344,7 @@
       after: (v, root) => {
         const c = App.card(v.id); if (!c) return;
         S.markRead(c); S.deeper(c); syncCard(c.id);
+        if (v.autoplay) { v.autoplay = false; App.audio.playCard(c.id, $('.deep', root)); }
         const pic = $('.deep-pic', root); loadPic(pic, pic.dataset.wiki);
         $$('[data-sum]', root).forEach(async el => {
           const s = await App.wiki.summary(el.dataset.sum);
@@ -339,6 +367,7 @@
         main.innerHTML = '<article class="wiki-art" data-id="' + esc(id) + '">' + (s.img ? '<figure class="wfig"><img src="' + esc(s.img) + '" alt="" referrerpolicy="no-referrer"></figure>' : '') +
           '<h2>' + esc(s.title) + '</h2>' + (s.desc ? '<p class="muted">' + esc(s.desc) + '</p>' : '') + '<p>' + esc(s.extract) + '</p>' +
           '<div class="row-btns"><button class="btn primary" data-act="recall-add" data-title="' + esc(s.title) + '">' + ic('recall') + 'Add to Recall</button>' +
+          '<button class="btn" data-au="speak" data-root=".wiki-art" data-blocks="h2, p" aria-pressed="false">' + ic('headphones') + '<span class="lbl">Listen</span></button>' +
           '<a class="btn ghost" href="' + esc(s.url) + '" target="_blank" rel="noopener">Full article' + ic('ext') + '</a>' + actionsHTML(id) + '</div></article>';
         const more = await App.wiki.morelike(s.title);
         if (stack[stack.length - 1] !== v || !root.isConnected) return;
@@ -693,12 +722,16 @@
       '<div class="field"><b>How much of each theme</b><div>' + sliders(p) + '</div></div>' +
       '<div class="field"><b>Daily goal</b><div class="seg">' + [5, 10, 15].map(g => '<button data-goal="' + g + '" aria-pressed="' + (p.goal === g) + '">' + g + ' ideas</button>').join('') + '</div></div>' +
       '<div class="field"><b>Appearance</b><div class="seg">' + [['auto', 'Match device'], ['light', 'Light'], ['dark', 'Dark']].map(a => '<button data-appear="' + a[0] + '" aria-pressed="' + (p.appearance === a[0]) + '">' + a[1] + '</button>').join('') + '</div></div></section>' +
+      '<section class="panel settings"><h2>Narration</h2>' +
+      '<div class="field"><b>Reading speed</b><div class="seg">' + App.audio.RATES.map(r => '<button data-arate="' + r + '" aria-pressed="' + (p.audio.rate === r) + '">' + App.audio.rateLabel(r) + '</button>').join('') + '</div></div>' +
+      '<div class="field"><b>When an idea finishes</b><div class="seg"><button data-anext="1" aria-pressed="' + !!p.audio.next + '">Play next</button><button data-anext="0" aria-pressed="' + !p.audio.next + '">Stop</button></div></div>' +
+      '<p class="muted small" style="margin:0">Ideas are read by Kokoro, an open-source neural voice. Wikipedia text uses your device’s own voice. Tap any word while listening to jump there.</p></section>' +
       '<section class="panel"><h2>Backup and devices</h2><p class="muted small">Your progress is saved in this browser only. To move it to another device, export a backup here and import it there.</p>' +
       '<div class="row-btns"><button class="btn" data-act="export">' + ic('dl') + 'Download backup</button><button class="btn" data-act="copy-backup">' + ic('copy') + 'Copy backup</button>' +
       '<label class="btn">' + ic('ul') + 'Import file<input type="file" class="sr-only" data-import accept="application/json,.json"></label></div>' +
       '<details class="paste" style="margin-top:10px"><summary>Paste a backup instead</summary><textarea id="pasteBox" placeholder="Paste backup text here" aria-label="Backup text"></textarea><button class="btn" data-act="paste-import" style="margin-top:8px">Import pasted backup</button></details>' +
       '<div class="row-btns" style="margin-top:14px"><button class="btn danger" data-act="reset">' + ic('trash') + (confirmReset ? 'Tap again to erase all progress' : 'Reset all progress') + '</button></div></section>' +
-      '<p class="foot muted small">Ideas are hand-written. “On this day”, Discover and rabbit-hole articles come live from Wikipedia (CC BY-SA). Dispatch is free, with no account and no tracking.</p></section>';
+      '<p class="foot muted small">Ideas are hand-written and narrated with Kokoro-82M (Apache 2.0). “On this day”, Discover and rabbit-hole articles come live from Wikipedia (CC BY-SA). Dispatch is free, with no account and no tracking.</p></section>';
   }
   function prefsChanged() { const s = st(); s.feed = null; todayEl = null; disc = null; S.save(); }
   function applyAppearance() {
@@ -756,7 +789,7 @@
      EVENTS
      ===================================================================== */
   document.addEventListener('click', async e => {
-    const b = e.target.closest('[data-act],[data-ex],[data-chip],[data-subj],[data-goal],[data-appear]');
+    const b = e.target.closest('[data-act],[data-ex],[data-chip],[data-subj],[data-goal],[data-appear],[data-arate],[data-anext]');
     if (!b) return;
     if (b.dataset.ex) { ex.tab = b.dataset.ex; return renderExplore(); }
     if (b.dataset.chip) {
@@ -771,6 +804,8 @@
     }
     if (b.dataset.goal) { st().prefs.goal = +b.dataset.goal; $$('[data-goal]').forEach(x => x.setAttribute('aria-pressed', x === b)); prefsChanged(); return; }
     if (b.dataset.appear) { st().prefs.appearance = b.dataset.appear; $$('[data-appear]').forEach(x => x.setAttribute('aria-pressed', x === b)); S.save(); applyAppearance(); return; }
+    if (b.dataset.arate) { App.audio.setRate(+b.dataset.arate); $$('[data-arate]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+    if (b.dataset.anext) { st().prefs.audio.next = b.dataset.anext === '1'; S.save(); $$('[data-anext]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
 
     const act = b.dataset.act;
     const host = b.closest('[data-id]');
@@ -788,6 +823,11 @@
         if (id.startsWith('w:')) App.wiki.summary(id.slice(2)).then(S.rememberWiki);
       } break;
       case 'deeper': case 'open': if (c) openSheet({ t: 'card', id }); break;
+      case 'listen': if (c) {
+        const top = stack[stack.length - 1];
+        if (!sheetEl.hidden && top && top.t === 'card' && top.id === c.id) App.audio.playCard(c.id, $('.deep', sheetBody));
+        else openSheet({ t: 'card', id: c.id, autoplay: true });
+      } break;
       case 'rabbit': if (b.dataset.title) openSheet({ t: 'wiki', title: b.dataset.title }); break;
       case 'crumb': { const k = +b.dataset.i; stack = stack.slice(0, k + 1); renderSheet(); break; }
       case 'close-sheet': closeSheet(); break;
@@ -869,6 +909,8 @@
     else if (t.matches('[data-import]') && t.files && t.files[0]) { t.files[0].text().then(doImport); t.value = ''; }
   });
   document.addEventListener('keydown', e => {
+    if (!$('#onboard').hidden) return;
+    if (App.audio.key(e)) return;
     if (!sheetEl.hidden) { if (e.key === 'Escape') closeSheet(); return; }
     if (!$('#onboard').hidden || current !== 'today') return;
     if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) return;
@@ -897,11 +939,39 @@
     if (document.visibilityState === 'visible' && todayDate && todayDate !== D.today()) { todayEl = null; session = null; route(); updateHeader(); }
   });
   App.on('reset', () => {
+    App.audio.stop();
     todayEl = null; disc = null; session = null; confirmReset = false;
     applyAppearance(); updateHeader();
     if (!st().onboarded) { obStep = 0; renderOnboard(); }
     else if (!$('#onboard').hidden) { $('#onboard').hidden = true; $('#onboard').innerHTML = ''; if (!location.hash || location.hash === '#') location.hash = '#today'; }
     route();
+  });
+
+  /* ---------- listen mode: how the player follows the feed ---------- */
+  App.audio.nextFor = id => {
+    if (!st().onboarded || !App.cards().length) return null;
+    const s = st(), ids = ensureFeed(), k = ids.indexOf(id), t = D.today();
+    const ok = x => x !== id && !(s.seen[x] || {}).down && App.audio.info(x);
+    if (k >= 0) return ids.slice(k + 1).find(ok) || null;
+    return ids.find(x => ok(x) && (s.seen[x] || {}).readOn !== t) || null;
+  };
+  App.audio.onAdvance = (from, to) => {
+    const top = stack[stack.length - 1], c = App.card(to);
+    if (!sheetEl.hidden && top && top.t === 'card' && top.id === from) { stack[stack.length - 1] = { t: 'card', id: to }; renderSheet(); }
+    if (c) toast('Up next: ' + c.title);
+  };
+  App.audio.onOpen = id => {
+    const top = stack[stack.length - 1];
+    if (!sheetEl.hidden && top && top.t === 'card' && top.id === id) return;
+    if (App.card(id)) openSheet({ t: 'card', id });
+  };
+  App.on('audio:half', id => {
+    const c = App.card(id); if (!c) return;
+    const g = st().prefs.goal, before = S.todayStats().read;
+    if (S.markRead(c)) {
+      syncCard(id);
+      if (before < g && S.todayStats().read >= g) toast('Daily goal hit. Your quiz is waiting in Recall.');
+    }
   });
 
   $$('[data-ic]').forEach(el => { el.outerHTML = ic(el.dataset.ic); });
